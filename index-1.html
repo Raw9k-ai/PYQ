@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PYQ Portal — Previous Year Question Papers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <!-- Supabase JS SDK (auth + REST) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg:          #f9f8f5;
+      --surface:     #ffffff;
+      --surface2:    #f2f1ee;
+      --border:      #e4e2da;
+      --border2:     #d0cdc4;
+      --text:        #1c1b18;
+      --text2:       #5a5750;
+      --text3:       #9e9b94;
+      --accent:      #1d3f6e;
+      --accent-mid:  #2952a3;
+      --accent-soft: #e8edf6;
+      --accent-text: #1d3f6e;
+      --sem-bg:      #f0f4ff;
+      --sem-text:    #1d3f6e;
+      --red:         #b91c1c;
+      --red-soft:    #fef2f2;
+      --green:       #166534;
+      --green-soft:  #f0fdf4;
+      --shadow-sm:   0 1px 4px rgba(0,0,0,0.07);
+      --shadow-md:   0 4px 16px rgba(0,0,0,0.09);
+    }
+    [data-theme="dark"] {
+      --bg:          #111110;
+      --surface:     #1a1917;
+      --surface2:    #222120;
+      --border:      #2c2b28;
+      --border2:     #3a3935;
+      --text:        #f0ede6;
+      --text2:       #a8a49b;
+      --text3:       #5e5c57;
+      --accent:      #93b4e8;
+      --accent-mid:  #7ca0d6;
+      --accent-soft: #1a2235;
+      --accent-text: #93b4e8;
+      --sem-bg:      #1a2235;
+      --sem-text:    #93b4e8;
+      --red:         #fca5a5;
+      --red-soft:    #2a1111;
+      --green:       #86efac;
+      --green-soft:  #112218;
+      --shadow-sm:   0 1px 4px rgba(0,0,0,0.3);
+      --shadow-md:   0 4px 16px rgba(0,0,0,0.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; font-size: 15px; line-height: 1.6;
+      transition: background .25s, color .25s;
+    }
+    .serif { font-family: 'Source Serif 4', Georgia, serif; }
+
+    /* ── HEADER ── */
+    #site-header {
+      position: sticky; top: 0; z-index: 200;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 900px; margin: 0 auto; padding: 0 20px; height: 54px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .logo {
+      font-family: 'Source Serif 4', serif; font-size: 1.2rem; font-weight: 600;
+      color: var(--text); text-decoration: none; letter-spacing: -0.01em; white-space: nowrap;
+    }
+    .logo span { color: var(--accent-mid); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+
+    /* ── THEME TOGGLE ── */
+    .toggle-btn {
+      width: 40px; height: 22px; background: var(--border2);
+      border-radius: 100px; border: none; cursor: pointer;
+      position: relative; flex-shrink: 0; transition: background .25s;
+    }
+    .toggle-btn.dark { background: var(--accent-mid); }
+    .toggle-btn::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 16px; height: 16px; background: white; border-radius: 50%;
+      transition: transform .22s cubic-bezier(.34,1.4,.64,1);
+    }
+    .toggle-btn.dark::after { transform: translateX(18px); }
+
+    /* ── ADMIN BUTTON ── */
+    .admin-link {
+      font-size: 0.78rem; color: var(--text3);
+      background: none; border: none; cursor: pointer;
+      padding: 2px 6px; border-radius: 4px; transition: color .15s;
+    }
+    .admin-link:hover { color: var(--text2); }
+    .admin-link.active { color: var(--accent-text); font-weight: 600; }
+
+    /* ── ADMIN BAR ── */
+    #admin-bar {
+      display: none; background: #fefce8;
+      border-bottom: 1px solid #fde047; font-size: 0.8rem; color: #713f12;
+    }
+    [data-theme="dark"] #admin-bar { background: #211d0a; border-color: #854d0e; color: #fde047; }
+    #admin-bar.show { display: block; }
+    .admin-inner {
+      max-width: 900px; margin: 0 auto; padding: 7px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .btn-admin-out {
+      font-size: 0.78rem; font-weight: 600; background: none;
+      border: 1px solid currentColor; border-radius: 5px;
+      padding: 2px 10px; cursor: pointer; color: inherit; transition: background .15s;
+    }
+    .btn-admin-out:hover { background: rgba(0,0,0,0.08); }
+
+    /* ── MODAL (shared) ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,0.4); backdrop-filter: blur(3px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 28px; width: 100%; max-width: 380px;
+      box-shadow: var(--shadow-md); animation: popIn .2s cubic-bezier(.34,1.4,.64,1);
+    }
+    @keyframes popIn { from{opacity:0;transform:scale(.93)} to{opacity:1;transform:scale(1)} }
+    .modal h3 { font-family:'Source Serif 4',serif; font-size:1.15rem; margin-bottom:5px; }
+    .modal .modal-sub { font-size:0.82rem; color:var(--text2); margin-bottom:20px; line-height:1.5; }
+    .modal-actions { display:flex; gap:8px; margin-top:16px; }
+    .btn-modal-cancel {
+      flex:1; font-family:'IBM Plex Sans',sans-serif; font-size:0.85rem; font-weight:500;
+      background:var(--surface2); border:1px solid var(--border);
+      border-radius:7px; padding:9px; cursor:pointer; color:var(--text2);
+      transition: background .15s;
+    }
+    .btn-modal-cancel:hover { background: var(--border); }
+    .btn-modal-ok {
+      flex:1; font-family:'IBM Plex Sans',sans-serif; font-size:0.85rem; font-weight:600;
+      background:var(--accent); color:white; border:none; border-radius:7px;
+      padding:9px; cursor:pointer; transition: background .15s, opacity .15s;
+    }
+    .btn-modal-ok:disabled { opacity: .6; cursor: not-allowed; }
+    [data-theme="dark"] .btn-modal-ok { background:var(--accent-mid); }
+
+    /* ── FORM FIELD (modal + page shared) ── */
+    .f-label {
+      display:block; font-size:0.78rem; font-weight:600;
+      text-transform:uppercase; letter-spacing:.05em; color:var(--text2); margin-bottom:6px;
+    }
+    .f-input {
+      width:100%; font-family:'IBM Plex Sans',sans-serif; font-size:0.9rem;
+      color:var(--text); background:var(--surface); border:1px solid var(--border);
+      border-radius:7px; padding:9px 12px; outline:none;
+      transition:border-color .15s,box-shadow .15s; -webkit-appearance:none;
+    }
+    .f-input::placeholder { color:var(--text3); }
+    .f-input:focus { border-color:var(--accent-mid); box-shadow:0 0 0 3px rgba(41,82,163,0.1); }
+    [data-theme="dark"] .f-input:focus { box-shadow:0 0 0 3px rgba(147,180,232,0.12); }
+    .f-input.err { border-color:var(--red); }
+    .f-err { font-size:0.76rem; color:var(--red); margin-top:4px; display:none; }
+    .f-err.show { display:block; }
+    .f-hint { font-size:0.76rem; color:var(--text3); margin-top:5px; }
+
+    /* modal error message */
+    .modal-msg { font-size:0.78rem; margin-top:8px; min-height:1.2em; }
+    .modal-msg.err { color:var(--red); }
+    .modal-msg.ok  { color:var(--green); }
+
+    /* ── PAGE ── */
+    .page { max-width:900px; margin:0 auto; padding:32px 20px 80px; }
+    .page-heading { border-bottom:1px solid var(--border); padding-bottom:20px; margin-bottom:28px; }
+    .page-heading h1 { font-size:1.75rem; font-weight:600; letter-spacing:-0.02em; line-height:1.2; }
+    .page-heading p  { font-size:0.88rem; color:var(--text2); margin-top:6px; }
+    #total-count {
+      display:inline-block; background:var(--accent-soft); color:var(--accent-text);
+      font-size:0.72rem; font-weight:600; padding:2px 10px; border-radius:100px;
+      margin-left:10px; vertical-align:middle; font-family:'IBM Plex Sans',sans-serif;
+    }
+
+    /* ── TABS ── */
+    .nav-tabs { display:flex; border-bottom:1px solid var(--border); margin-bottom:28px; }
+    .nav-tab {
+      padding:9px 18px; font-size:0.88rem; font-weight:500; color:var(--text3);
+      border:none; background:none; cursor:pointer;
+      border-bottom:2px solid transparent; margin-bottom:-1px;
+      transition:color .15s,border-color .15s;
+    }
+    .nav-tab:hover { color:var(--text2); }
+    .nav-tab.active { color:var(--accent-mid); border-bottom-color:var(--accent-mid); }
+
+    /* ── SEARCH ── */
+    .search-row { display:flex; gap:8px; align-items:center; margin-bottom:14px; }
+    .search-box {
+      flex:1; display:flex; align-items:center;
+      background:var(--surface); border:1px solid var(--border); border-radius:7px;
+      padding:0 12px; gap:8px; box-shadow:var(--shadow-sm); transition:border-color .15s;
+    }
+    .search-box:focus-within { border-color:var(--accent-mid); }
+    .search-box svg { color:var(--text3); flex-shrink:0; }
+    .search-box input {
+      background:transparent; border:none; outline:none;
+      font-family:'IBM Plex Sans',sans-serif; font-size:0.9rem; color:var(--text);
+      width:100%; padding:9px 0;
+    }
+    .search-box input::placeholder { color:var(--text3); }
+    .clear-btn {
+      background:none; border:none; cursor:pointer;
+      color:var(--text3); flex-shrink:0; line-height:0; transition:color .15s;
+    }
+    .clear-btn:hover { color:var(--text2); }
+
+    /* ── PILLS ── */
+    .sem-pills { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:18px; }
+    .pill {
+      font-size:0.78rem; font-weight:500; padding:4px 13px; border-radius:100px;
+      border:1px solid var(--border2); background:var(--surface); color:var(--text2);
+      cursor:pointer; transition:all .15s; white-space:nowrap;
+    }
+    .pill:hover { border-color:var(--accent-mid); color:var(--accent-text); }
+    .pill.active { background:var(--accent); border-color:var(--accent); color:white; }
+    [data-theme="dark"] .pill.active { background:var(--accent-mid); border-color:var(--accent-mid); }
+
+    /* ── RESULTS BAR ── */
+    .results-bar {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:16px; font-size:0.82rem; color:var(--text3);
+    }
+    .results-bar strong { color:var(--text); }
+    .sort-select {
+      font-family:'IBM Plex Sans',sans-serif; font-size:0.8rem; color:var(--text2);
+      background:var(--surface); border:1px solid var(--border); border-radius:6px;
+      padding:4px 8px; outline:none; cursor:pointer;
+    }
+    .sort-select option { background:var(--surface); color:var(--text); }
+
+    /* ── PAPER ROWS ── */
+    .paper-row {
+      background:var(--surface); border:1px solid var(--border); border-radius:8px;
+      display:grid; grid-template-columns:1fr auto;
+      align-items:center; gap:12px; padding:14px 16px; margin-bottom:6px;
+      transition:border-color .15s,box-shadow .15s; animation:rowIn .3s ease both;
+    }
+    @keyframes rowIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .paper-row:hover { border-color:var(--border2); box-shadow:var(--shadow-sm); }
+    .paper-subject {
+      font-family:'Source Serif 4',serif; font-size:1rem; font-weight:600; color:var(--text);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .paper-meta { display:flex; align-items:center; gap:10px; margin-top:4px; flex-wrap:wrap; }
+    .meta-chip {
+      font-size:0.74rem; font-weight:500; padding:2px 8px; border-radius:4px;
+      background:var(--sem-bg); color:var(--sem-text); white-space:nowrap;
+    }
+    .meta-plain { font-size:0.78rem; color:var(--text3); }
+    .paper-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .btn-view {
+      display:inline-flex; align-items:center; gap:5px;
+      font-family:'IBM Plex Sans',sans-serif; font-size:0.8rem; font-weight:500;
+      color:var(--accent-text); background:var(--accent-soft);
+      border:1px solid var(--border); border-radius:6px; padding:6px 12px;
+      text-decoration:none; transition:background .15s,border-color .15s,color .15s; white-space:nowrap;
+    }
+    .btn-view:hover { background:var(--accent-mid); border-color:var(--accent-mid); color:white; }
+    .btn-delete {
+      display:none; align-items:center; justify-content:center;
+      width:30px; height:30px; background:var(--red-soft);
+      border:1px solid var(--border); border-radius:6px;
+      cursor:pointer; color:var(--red); transition:all .15s;
+    }
+    .btn-delete:hover { background:var(--red); color:white; border-color:var(--red); }
+    /* Only show delete buttons when authenticated admin */
+    body.admin-mode .btn-delete { display:inline-flex; }
+
+    /* ── SKELETON ── */
+    .sk-row {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; padding:14px 16px; margin-bottom:6px;
+    }
+    .sk-line {
+      border-radius:4px;
+      background:linear-gradient(90deg,var(--surface2) 25%,var(--bg) 50%,var(--surface2) 75%);
+      background-size:300% 100%; animation:shimmer 1.4s infinite;
+    }
+    @keyframes shimmer { 0%{background-position:300% 0} 100%{background-position:-300% 0} }
+
+    /* ── EMPTY ── */
+    .empty { text-align:center; padding:60px 20px; color:var(--text3); }
+    .empty svg { margin:0 auto 14px; display:block; }
+    .empty p { font-size:0.88rem; }
+
+    /* ── SUBMIT FORM ── */
+    .form-wrap { max-width:560px; }
+    .form-head { font-family:'Source Serif 4',serif; font-size:1.3rem; font-weight:600; margin-bottom:6px; }
+    .form-sub  { font-size:0.85rem; color:var(--text2); margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--border); }
+    .field { margin-bottom:18px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media(max-width:500px){ .two-col{grid-template-columns:1fr} }
+    .btn-submit {
+      font-family:'IBM Plex Sans',sans-serif; font-size:0.88rem; font-weight:600;
+      color:white; background:var(--accent); border:none; border-radius:7px;
+      padding:10px 24px; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+      transition:background .15s,transform .1s;
+    }
+    .btn-submit:hover:not(:disabled) { background:var(--accent-mid); }
+    .btn-submit:active:not(:disabled) { transform:scale(0.98); }
+    .btn-submit:disabled { opacity:.6; cursor:not-allowed; }
+    [data-theme="dark"] .btn-submit { background:var(--accent-mid); }
+    .btn-reset {
+      font-family:'IBM Plex Sans',sans-serif; font-size:0.85rem; color:var(--text3);
+      background:none; border:none; cursor:pointer; padding:10px 8px; transition:color .15s;
+    }
+    .btn-reset:hover { color:var(--text2); }
+
+    /* ── SETUP NOTICE ── */
+    .setup-notice {
+      background:var(--sem-bg); border:1px solid var(--border); border-radius:8px;
+      padding:14px 16px; font-size:0.82rem; color:var(--text2);
+      margin-bottom:24px; line-height:1.8;
+    }
+    .setup-notice code {
+      background:var(--surface2); padding:1px 5px; border-radius:3px;
+      font-size:0.78rem; font-family:monospace; color:var(--text);
+    }
+    .setup-notice strong { color:var(--text); }
+    .setup-notice ol { margin:10px 0 0 16px; }
+    .setup-notice li { margin-bottom:4px; }
+
+    /* ── TOAST ── */
+    #toast {
+      position:fixed; bottom:20px; right:20px; z-index:9999;
+      display:flex; align-items:center; gap:8px;
+      padding:11px 16px; border-radius:8px; font-size:0.84rem; font-weight:500;
+      box-shadow:var(--shadow-md); max-width:320px;
+      transform:translateY(60px); opacity:0;
+      transition:transform .3s cubic-bezier(.34,1.3,.64,1),opacity .2s;
+    }
+    #toast.show { transform:translateY(0); opacity:1; }
+    #toast.ok  { background:var(--green-soft); color:var(--green); border:1px solid var(--green); }
+    #toast.err { background:var(--red-soft);   color:var(--red);   border:1px solid var(--red); }
+
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-thumb { background:var(--border2); border-radius:10px; }
+
+    @media(max-width:480px){
+      .paper-row { grid-template-columns:1fr; }
+      .paper-actions { justify-content:flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── TOAST ── -->
+<div id="toast" role="alert"></div>
+
+<!-- ══════════════════════════════════════════
+     ADMIN LOGIN MODAL
+     Uses Supabase Auth — no password in code
+═══════════════════════════════════════════ -->
+<div class="modal-overlay" id="login-modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>Admin Sign In</h3>
+    <p class="modal-sub">
+      Sign in with your Supabase admin account.<br/>
+      Only authenticated users can delete entries.
+    </p>
+    <div style="margin-bottom:14px;">
+      <label class="f-label" for="login-email">Email</label>
+      <input type="email" id="login-email" class="f-input" placeholder="admin@example.com"
+             autocomplete="email" onkeydown="if(event.key==='Enter')document.getElementById('login-pwd').focus()"/>
+    </div>
+    <div>
+      <label class="f-label" for="login-pwd">Password</label>
+      <input type="password" id="login-pwd" class="f-input" placeholder="••••••••"
+             autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="modal-msg" id="login-msg"></div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeLoginModal()">Cancel</button>
+      <button class="btn-modal-ok" id="login-ok-btn" onclick="doLogin()">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── HEADER ── -->
+<header id="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#">PYQ <span>Portal</span></a>
+    <div class="header-right">
+      <button class="admin-link" id="admin-btn" onclick="handleAdminBtn()">Admin</button>
+      <button class="toggle-btn" id="theme-btn" aria-label="Toggle theme"></button>
+    </div>
+  </div>
+</header>
+
+<!-- ── ADMIN BAR (visible when signed in) ── -->
+<div id="admin-bar">
+  <div class="admin-inner">
+    <span>🔑 Signed in as admin — delete controls are active.</span>
+    <button class="btn-admin-out" onclick="doLogout()">Sign Out</button>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<main class="page">
+
+  <div class="page-heading">
+    <h1 class="serif">Question Papers <span id="total-count">0</span></h1>
+    <p>A community-built archive of previous year exam papers. Find, view, and contribute.</p>
+  </div>
+
+  <!-- Setup notice — remove once live -->
+  <div class="setup-notice" id="cfg-notice">
+    <strong>⚙ One-time setup — follow these steps:</strong>
+    <ol>
+      <li>Create a <a href="https://supabase.com" target="_blank" rel="noopener" style="color:var(--accent-text)">Supabase</a> project and copy your <strong>Project URL</strong> and <strong>anon public key</strong> into the <code>SUPABASE_URL</code> / <code>SUPABASE_ANON</code> constants in the script below.</li>
+      <li>Create table <code>pyq_papers</code> with columns: <code>id</code> (uuid, pk, gen_random_uuid()), <code>subject</code> (text), <code>semester</code> (int2), <code>year</code> (int4), <code>drive_link</code> (text), <code>created_at</code> (timestamptz, now()).</li>
+      <li>Enable <strong>Row Level Security</strong>. Add policies: <em>public SELECT</em>, <em>public INSERT</em>, <em>authenticated DELETE</em> (using <code>auth.role() = 'authenticated'</code>).</li>
+      <li>In Supabase → <strong>Authentication → Users</strong>, create one user (your admin email + password). That account is the only one that can delete papers — no credentials live in this file.</li>
+    </ol>
+  </div>
+
+  <!-- ── TABS ── -->
+  <nav class="nav-tabs">
+    <button class="nav-tab active" id="tab-browse" onclick="switchTab('browse')">Browse</button>
+    <button class="nav-tab" id="tab-submit" onclick="switchTab('submit')">Submit a Paper</button>
+  </nav>
+
+  <!-- ══ BROWSE ══ -->
+  <section id="sec-browse">
+    <div class="search-row">
+      <div class="search-box">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="search-input" placeholder="Search by subject…"
+               oninput="onSearch()" autocomplete="off"/>
+        <button class="clear-btn" id="clear-btn" onclick="clearSearch()"
+                style="display:none" aria-label="Clear search">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="sem-pills">
+      <span style="font-size:0.74rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-right:2px;">Sem</span>
+      <button class="pill active" onclick="setSem('all',this)">All</button>
+      <button class="pill" onclick="setSem('1',this)">1</button>
+      <button class="pill" onclick="setSem('2',this)">2</button>
+      <button class="pill" onclick="setSem('3',this)">3</button>
+      <button class="pill" onclick="setSem('4',this)">4</button>
+      <button class="pill" onclick="setSem('5',this)">5</button>
+      <button class="pill" onclick="setSem('6',this)">6</button>
+      <button class="pill" onclick="setSem('7',this)">7</button>
+      <button class="pill" onclick="setSem('8',this)">8</button>
+    </div>
+
+    <div class="results-bar">
+      <span>Showing <strong id="result-count">—</strong> papers</span>
+      <select class="sort-select" id="sort-sel" onchange="render()">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="year_d">Year ↓</option>
+        <option value="year_a">Year ↑</option>
+      </select>
+    </div>
+
+    <div id="papers-list">
+      <div class="sk-row" id="sk0"><div class="sk-line" style="height:14px;width:42%;margin-bottom:10px"></div><div class="sk-line" style="height:10px;width:22%"></div></div>
+      <div class="sk-row" id="sk1"><div class="sk-line" style="height:14px;width:58%;margin-bottom:10px"></div><div class="sk-line" style="height:10px;width:18%"></div></div>
+      <div class="sk-row" id="sk2"><div class="sk-line" style="height:14px;width:46%;margin-bottom:10px"></div><div class="sk-line" style="height:10px;width:28%"></div></div>
+    </div>
+  </section>
+
+  <!-- ══ SUBMIT ══ -->
+  <section id="sec-submit" style="display:none">
+    <div class="form-wrap">
+      <div class="form-head">Submit a Question Paper</div>
+      <div class="form-sub">
+        Upload the PDF to Google Drive, set sharing to <em>"Anyone with the link can view"</em>, then fill in the details below.
+      </div>
+
+      <form id="submit-form" novalidate>
+        <div class="field">
+          <label class="f-label" for="f-subject">Subject Name</label>
+          <input type="text" id="f-subject" class="f-input"
+                 placeholder="e.g. Engineering Mathematics II" maxlength="120"/>
+          <div class="f-err" id="err-subject">Subject name is required.</div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label class="f-label" for="f-sem">Semester</label>
+            <select id="f-sem" class="f-input">
+              <option value="">Select…</option>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+              <option value="5">Semester 5</option>
+              <option value="6">Semester 6</option>
+              <option value="7">Semester 7</option>
+              <option value="8">Semester 8</option>
+            </select>
+            <div class="f-err" id="err-sem">Select a semester.</div>
+          </div>
+          <div class="field">
+            <label class="f-label" for="f-year">Exam Year</label>
+            <input type="number" id="f-year" class="f-input"
+                   placeholder="e.g. 2023" min="2000" max="2030"/>
+            <div class="f-err" id="err-year">Enter a valid year (2000–2030).</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="f-link">Google Drive Link</label>
+          <input type="url" id="f-link" class="f-input"
+                 placeholder="https://drive.google.com/file/d/…"/>
+          <div class="f-err" id="err-link">Must be a valid drive.google.com link.</div>
+          <div class="f-hint">Tip: File → Share → "Anyone with the link" → Copy link.</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:4px;padding-top:4px;">
+          <button type="submit" class="btn-submit" id="sub-btn">
+            <span id="sub-label">Submit Paper</span>
+            <span id="sub-spin" style="display:none">
+              <svg class="inline animate-spin" width="14" height="14" fill="none" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+                <path d="M12 2a10 10 0 0 1 10 10" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              Submitting…
+            </span>
+          </button>
+          <button type="button" class="btn-reset" onclick="resetForm()">Clear</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── FOOTER ── -->
+<footer style="border-top:1px solid var(--border);background:var(--surface);">
+  <div style="max-width:900px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <span style="font-size:0.78rem;color:var(--text3);">PYQ Portal — community archive</span>
+    <span style="font-size:0.78rem;color:var(--text3);">
+      Powered by <a href="https://supabase.com" target="_blank" rel="noopener"
+        style="color:var(--accent-text);text-decoration:none;">Supabase</a>
+    </span>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SCRIPT
+     Security model:
+       • SUPABASE_ANON  → public key, intentionally safe to expose.
+                          Supabase RLS limits it to SELECT + INSERT only.
+       • Admin DELETE   → requires a real Supabase Auth session (email +
+                          password stored in Supabase, never in this file).
+                          RLS policy: auth.role() = 'authenticated'
+════════════════════════════════════════════════════════════════ -->
+<script>
+// ╔═══════════════════════════════════╗
+// ║  CONFIGURATION — edit two lines   ║
+// ╚═══════════════════════════════════╝
+const SUPABASE_URL  = 'https://tfcjkaccprxftubczgkx.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmY2prYWNjcHJ4ZnR1YmN6Z2t4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMyMTQ1NTIsImV4cCI6MjA4ODc5MDU1Mn0.00cJcG3B-n9J_a-vDKHRrGk4VShCaUk9WKyQRIoRbGs';
+// No password here — admin credentials live only in Supabase Auth.
+
+// ── Init Supabase client ──
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const READY = !SUPABASE_URL.includes('YOUR_PROJECT');
+if (READY) document.getElementById('cfg-notice').style.display = 'none';
+
+// ── State ──
+let papers    = [];
+let activeSem = 'all';
+let query     = '';
+let adminUser = null;  // holds Supabase User object when signed in
+
+// ═══════════════════════════
+//  AUTH
+// ═══════════════════════════
+
+// On load, check if there is an existing session (e.g. page refresh)
+sb.auth.getSession().then(({ data: { session } }) => {
+  if (session?.user) setAdminMode(session.user);
+});
+
+// Listen for auth state changes
+sb.auth.onAuthStateChange((_event, session) => {
+  if (session?.user) setAdminMode(session.user);
+  else               clearAdminMode();
+});
+
+function setAdminMode(user) {
+  adminUser = user;
+  document.body.classList.add('admin-mode');
+  document.getElementById('admin-bar').classList.add('show');
+  document.getElementById('admin-btn').textContent = 'Signed In';
+  document.getElementById('admin-btn').classList.add('active');
+}
+
+function clearAdminMode() {
+  adminUser = null;
+  document.body.classList.remove('admin-mode');
+  document.getElementById('admin-bar').classList.remove('show');
+  document.getElementById('admin-btn').textContent = 'Admin';
+  document.getElementById('admin-btn').classList.remove('active');
+}
+
+// ── Login modal ──
+function handleAdminBtn() {
+  if (adminUser) {
+    // Already signed in — clicking again signs out
+    doLogout();
+  } else {
+    openLoginModal();
+  }
+}
+
+function openLoginModal() {
+  document.getElementById('login-modal').classList.add('show');
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-pwd').value   = '';
+  document.getElementById('login-msg').textContent = '';
+  document.getElementById('login-msg').className   = 'modal-msg';
+  document.getElementById('login-ok-btn').disabled = false;
+  setTimeout(() => document.getElementById('login-email').focus(), 60);
+}
+
+function closeLoginModal() {
+  document.getElementById('login-modal').classList.remove('show');
+}
+
+// Close modal on backdrop click
+document.getElementById('login-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeLoginModal();
+});
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pwd   = document.getElementById('login-pwd').value;
+  const msg   = document.getElementById('login-msg');
+  const btn   = document.getElementById('login-ok-btn');
+
+  if (!email || !pwd) {
+    msg.textContent = 'Please enter your email and password.';
+    msg.className   = 'modal-msg err';
+    return;
+  }
+
+  btn.disabled = true;
+  msg.textContent = 'Signing in…';
+  msg.className   = 'modal-msg';
+
+  const { error } = await sb.auth.signInWithPassword({ email, password: pwd });
+
+  if (error) {
+    msg.textContent = error.message === 'Invalid login credentials'
+      ? 'Incorrect email or password.'
+      : error.message;
+    msg.className = 'modal-msg err';
+    btn.disabled  = false;
+  } else {
+    // onAuthStateChange will fire and call setAdminMode()
+    closeLoginModal();
+    toast('Signed in. Delete controls are now active.', 'ok');
+  }
+}
+
+async function doLogout() {
+  await sb.auth.signOut();
+  toast('Signed out.', 'ok');
+}
+
+// ═══════════════════════════
+//  DATA
+// ═══════════════════════════
+
+async function load() {
+  try {
+    if (!READY) { removeSkeleton(); render(); return; }
+    const { data, error } = await sb.from('pyq_papers').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    papers = data || [];
+    removeSkeleton();
+    updateCount();
+    render();
+  } catch (e) {
+    removeSkeleton();
+    showEmpty('Could not load papers: ' + e.message);
+  }
+}
+
+function removeSkeleton() {
+  ['sk0','sk1','sk2'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+}
+function updateCount() {
+  document.getElementById('total-count').textContent = papers.length;
+}
+
+// ── Render ──
+function render() {
+  const sort = document.getElementById('sort-sel').value;
+  let list   = [...papers];
+
+  if (activeSem !== 'all') list = list.filter(p => String(p.semester) === activeSem);
+  if (query)               list = list.filter(p => p.subject.toLowerCase().includes(query));
+
+  list.sort((a,b) => {
+    if (sort === 'newest') return new Date(b.created_at) - new Date(a.created_at);
+    if (sort === 'oldest') return new Date(a.created_at) - new Date(b.created_at);
+    if (sort === 'year_d') return b.year - a.year;
+    if (sort === 'year_a') return a.year - b.year;
+    return 0;
+  });
+
+  document.getElementById('result-count').textContent = list.length;
+  const el = document.getElementById('papers-list');
+
+  if (!list.length) {
+    const msg = !READY
+      ? 'Configure Supabase credentials to load papers.'
+      : papers.length === 0
+        ? `No papers yet. <button onclick="switchTab('submit')" style="background:none;border:none;cursor:pointer;color:var(--accent-mid);font-weight:600;font-size:inherit;">Be the first to contribute.</button>`
+        : 'No results match your search or filter.';
+    el.innerHTML = `
+      <div class="empty">
+        <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M9 12h6M9 16h6M7 4H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9l-5-5z"/>
+          <path d="M13 4v5h5"/>
+        </svg>
+        <p>${msg}</p>
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = list.map((p, i) => `
+    <div class="paper-row" style="animation-delay:${Math.min(i*40,300)}ms">
+      <div>
+        <div class="paper-subject">${esc(p.subject)}</div>
+        <div class="paper-meta">
+          <span class="meta-chip">Semester ${p.semester}</span>
+          <span class="meta-plain">${p.year}</span>
+          <span class="meta-plain" style="color:var(--border2)">·</span>
+          <span class="meta-plain">${timeAgo(p.created_at)}</span>
+        </div>
+      </div>
+      <div class="paper-actions">
+        <button class="btn-delete" onclick="deletePaper('${esc(String(p.id))}',this)"
+                aria-label="Delete this paper" title="Delete (admin only)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4h6v2"/>
+          </svg>
+        </button>
+        <a href="${esc(p.drive_link)}" target="_blank" rel="noopener noreferrer" class="btn-view">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Open
+        </a>
+      </div>
+    </div>`).join('');
+}
+
+function showEmpty(msg) {
+  document.getElementById('papers-list').innerHTML = `<div class="empty"><p>${msg}</p></div>`;
+}
+
+// ── Search / Filter ──
+function onSearch() {
+  query = document.getElementById('search-input').value.toLowerCase().trim();
+  document.getElementById('clear-btn').style.display = query ? 'inline-flex' : 'none';
+  render();
+}
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  query = '';
+  document.getElementById('clear-btn').style.display = 'none';
+  render();
+}
+function setSem(sem, btn) {
+  activeSem = sem;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+// ── Submit ──
+document.getElementById('submit-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!validate()) return;
+  if (!READY) { toast('Configure Supabase credentials first.', 'err'); return; }
+
+  const row = {
+    subject:    document.getElementById('f-subject').value.trim(),
+    semester:   parseInt(document.getElementById('f-sem').value),
+    year:       parseInt(document.getElementById('f-year').value),
+    drive_link: document.getElementById('f-link').value.trim()
+  };
+
+  setLoading(true);
+  try {
+    const { data, error } = await sb.from('pyq_papers').insert(row).select().single();
+    if (error) throw error;
+    papers.unshift(data);
+    updateCount();
+    resetForm();
+    toast('Paper submitted successfully.', 'ok');
+    switchTab('browse');
+    render();
+  } catch (err) {
+    toast('Submission failed: ' + err.message, 'err');
+  } finally {
+    setLoading(false);
+  }
+});
+
+function validate() {
+  const sub  = document.getElementById('f-subject').value.trim();
+  const sem  = document.getElementById('f-sem').value;
+  const yr   = parseInt(document.getElementById('f-year').value);
+  const link = document.getElementById('f-link').value.trim();
+  let ok = true;
+  const fe = (id, bad) => { setFieldErr(id, bad); if (bad) ok = false; };
+  fe('subject', !sub);
+  fe('sem',     !sem);
+  fe('year',    !yr || yr < 2000 || yr > 2030);
+  fe('link',    !link || !link.includes('drive.google.com'));
+  return ok;
+}
+
+function setFieldErr(id, show) {
+  const inp = document.getElementById('f-'+id);
+  const err = document.getElementById('err-'+id);
+  if (inp) inp.classList.toggle('err', show);
+  if (err) err.classList.toggle('show', show);
+  if (inp && show) {
+    const clear = () => { inp.classList.remove('err'); err.classList.remove('show'); };
+    inp.addEventListener('input',  clear, {once:true});
+    inp.addEventListener('change', clear, {once:true});
+  }
+}
+
+function setLoading(v) {
+  document.getElementById('sub-btn').disabled               = v;
+  document.getElementById('sub-label').style.display        = v ? 'none' : 'inline';
+  document.getElementById('sub-spin').style.display          = v ? 'inline' : 'none';
+}
+
+function resetForm() {
+  document.getElementById('submit-form').reset();
+  ['subject','sem','year','link'].forEach(f => setFieldErr(f, false));
+}
+
+// ── Delete (requires active Supabase Auth session) ──
+async function deletePaper(id, btn) {
+  if (!adminUser) { toast('You must be signed in as admin to delete.', 'err'); return; }
+  if (!confirm('Remove this paper permanently? This cannot be undone.')) return;
+
+  btn.disabled = true;
+  const { error } = await sb.from('pyq_papers').delete().eq('id', id);
+
+  if (error) {
+    // If RLS blocks it (e.g. session expired), inform the user
+    toast('Delete failed: ' + (error.message || 'Permission denied.'), 'err');
+    btn.disabled = false;
+  } else {
+    papers = papers.filter(p => String(p.id) !== String(id));
+    updateCount();
+    render();
+    toast('Paper removed.', 'ok');
+  }
+}
+
+// ── Tab switching ──
+function switchTab(name) {
+  const browse = name === 'browse';
+  document.getElementById('sec-browse').style.display = browse ? 'block' : 'none';
+  document.getElementById('sec-submit').style.display = browse ? 'none' : 'block';
+  document.getElementById('tab-browse').classList.toggle('active',  browse);
+  document.getElementById('tab-submit').classList.toggle('active', !browse);
+}
+
+// ── Theme ──
+const themeBtn = document.getElementById('theme-btn');
+if ((localStorage.getItem('pyq-theme') || 'light') === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  themeBtn.classList.add('dark');
+}
+themeBtn.addEventListener('click', () => {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  themeBtn.classList.toggle('dark');
+  localStorage.setItem('pyq-theme', dark ? 'light' : 'dark');
+});
+
+// ── Toast ──
+let tTimer;
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = `show ${type}`;
+  clearTimeout(tTimer);
+  tTimer = setTimeout(() => { el.className = type; setTimeout(() => { el.className = ''; }, 250); }, 3500);
+}
+
+// ── Utilities ──
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function timeAgo(iso) {
+  if (!iso) return '';
+  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (d === 0)  return 'Today';
+  if (d === 1)  return 'Yesterday';
+  if (d < 30)   return `${d}d ago`;
+  if (d < 365)  return `${Math.floor(d/30)}mo ago`;
+  return `${Math.floor(d/365)}y ago`;
+}
+
+// ── Init ──
+load();
+</script>
+</body>
+</html>
